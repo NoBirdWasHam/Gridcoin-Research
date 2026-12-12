@@ -422,15 +422,13 @@ public:
             return split; // no contract of the block pays this output
         }
 
-        // The claim's fee splits into the foundation share
-        // (FoundationSideStakeAllocation = 4/5, integer floor) and the staker
+        // The claim's fee splits into the foundation share and the staker
         // remainder; the net to its researcher is the paid research subsidy
-        // less the whole fee - the same arithmetic the miner and the getblock
-        // RPC use (src/rpc/blockchain.cpp), applied to this one contract.
-        const Fraction allocation = FoundationSideStakeAllocation();
-
-        split.foundation_fees = paid->m_fee * allocation.GetNumerator()
-                                / allocation.GetDenominator();
+        // less the whole fee. The split is MRCFoundationFee(), the one
+        // place the block computes the foundation's share - shared with
+        // the miner, the consensus check and the getblock RPC - applied
+        // to this one contract.
+        split.foundation_fees = MRCFoundationFee(paid->m_fee);
         split.staker_fees = paid->m_fee - split.foundation_fees;
         split.net_paid_to_researchers = paid->m_research_subsidy - paid->m_fee;
         split.found = true;
